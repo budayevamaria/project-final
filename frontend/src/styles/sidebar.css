@@ -85,24 +85,6 @@
   color: #ffffff;
 }
 
-@media (max-width: 850px) {
-  .dash-sidebar {
-    position: static;
-    height: auto;
-    gap: 20px;
-    padding: 20px;
-  }
-
-  .dash-menu {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .dash-nav-link {
-    padding: 10px 14px;
-  }
-}
 /* HomeSync additions: Premium note, signed-in person */
 
 .dash-sidebar {
@@ -236,4 +218,119 @@
 
 .dash-side-user-link:hover strong {
   text-decoration: underline;
+}
+
+/* PHONE: the sidebar becomes a drawer, opened from the tab bar at the bottom */
+
+.dash-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* .dash-side-head raises the weight over .dash-icon-button, which sets its own display */
+.dash-side-head .dash-drawer-close,
+.dash-tabbar,
+.dash-scrim {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .dash-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    width: min(300px, 86vw);
+    height: 100dvh;
+    border-radius: 0 28px 28px 0;
+    padding: calc(20px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+    gap: 18px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+
+  .dash-sidebar.open {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.25s ease;
+  }
+
+  .dash-side-head .dash-drawer-close {
+    display: inline-flex;
+  }
+
+  .dash-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  .dash-tabbar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px;
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .dash-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 54px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 18px;
+    background: transparent;
+    color: #62625c;
+    font: inherit;
+    font-size: 11px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .dash-tab span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dash-tab.active {
+    background: #262626;
+    color: #ffffff;
+  }
+
+  /* room for the tab bar under the last bit of every page */
+  .dash-layout {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  body.dash-drawer-open {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 850px) and (prefers-reduced-motion: reduce) {
+  .dash-sidebar,
+  .dash-sidebar.open {
+    transition: none;
+  }
 }

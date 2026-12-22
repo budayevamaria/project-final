@@ -352,6 +352,11 @@
   color: #3f3f3a;
 }
 
+.tour-bubble .tour-where {
+  font-weight: 600;
+  color: #262626;
+}
+
 .tour-actions {
   display: flex;
   align-items: center;

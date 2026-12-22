@@ -76,28 +76,43 @@ export function GettingStarted({ data, onTour, onClose }) {
 }
 
 // ---- Welcome tour -----------------------------------------------------------------------
+// Where a section is on screen: in the sidebar; on a phone, in the tab bar at the bottom,
+// or else behind its Menu button (the sidebar is then a closed drawer)
+const nav = (href) => [`.dash-menu a[href="${href}"]`, `.dash-tabbar a[href="${href}"]`, '.dash-tabbar button'];
+
 const TOUR = [
-  { target: '.dash-menu a[href="/app/tasks"]', title: 'Tasks', text: 'The family’s chores. Each person’s tasks wear their avatar colour, and yellow ones are for everyone. Only the person a task is for can move it to the next stage.' },
-  { target: '.dash-menu a[href="/app/calendar"]', title: 'Calendar', text: 'Events and chores together, by day, week or month. Tap a day to add something quickly.' },
-  { target: '.dash-menu a[href="/app/shopping"]', title: 'Shopping list', text: 'One list for the whole family. Whoever goes shopping ticks things off, and everyone sees it.' },
-  { target: '.dash-menu a[href="/app/mental-load"]', title: 'Mental load', text: 'The invisible work: planning, remembering, coordinating. When you hand a chore to someone, following up on it is counted for you here.' },
-  { target: '.dash-menu a[href="/app/family"]', title: 'Family', text: 'Invite people, give roles and see everyone’s birthdays and contacts.' },
-  { target: '.notif-button', title: 'Notifications', text: 'Chores that are due, comments on your tasks and thank-yous from your family show up here.' },
+  { target: nav('/app/tasks'), title: 'Tasks', text: 'The family’s chores. Each person’s tasks wear their avatar colour, and yellow ones are for everyone. Only the person a task is for can move it to the next stage.' },
+  { target: nav('/app/calendar'), title: 'Calendar', text: 'Events and chores together, by day, week or month. Tap a day to add something quickly.' },
+  { target: nav('/app/shopping'), title: 'Shopping list', text: 'One list for the whole family. Whoever goes shopping ticks things off, and everyone sees it.' },
+  { target: nav('/app/mental-load'), title: 'Mental load', text: 'The invisible work: planning, remembering, coordinating. When you hand a chore to someone, following up on it is counted for you here.' },
+  { target: nav('/app/family'), title: 'Family', text: 'Invite people, give roles and see everyone’s birthdays and contacts.' },
+  { target: ['.notif-button'], title: 'Notifications', text: 'Chores that are due, comments on your tasks and thank-yous from your family show up here.' },
 ];
 
 const PAD = 6;
 
+/** Actually visible: not in the closed drawer and not off the side of the screen. */
+function shown(el) {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.right > 0 && r.left < window.innerWidth && getComputedStyle(el).visibility !== 'hidden';
+}
+
+/** The first of a step's places that is on screen now. */
+const findTarget = (step) => step.target.map((q) => document.querySelector(q)).find((el) => el && shown(el));
+
 /** A short guided tour: dims the page, lights up one part at a time and explains it. */
 export function Tour({ onFinish }) {
-  const steps = TOUR.filter((s) => document.querySelector(s.target)); // skip what isn't on screen
+  const steps = TOUR.filter((s) => findTarget(s)); // skip what isn't on screen
   const [i, setI] = useState(0);
   const [rect, setRect] = useState(null);
+  const [inMenu, setInMenu] = useState(false); // the section is in the phone's Menu
   const bubbleRef = useRef(null);
   const step = steps[i];
 
   const measure = useCallback(() => {
-    const el = step && document.querySelector(step.target);
+    const el = step && findTarget(step);
     if (!el) return setRect(null);
+    setInMenu(el.matches('.dash-tabbar button'));
     el.scrollIntoView({ block: 'nearest' });
     const r = el.getBoundingClientRect();
     return setRect({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
@@ -135,24 +150,29 @@ export function Tour({ onFinish }) {
 
   if (!step || !rect) return null;
 
-  // Bubble beside the item (sidebar) or under it (top bar), kept on screen
+  // Bubble beside the item (sidebar), under it (top bar) or above it (phone tab bar), kept on screen
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const bubbleW = Math.min(320, vw - 24);
   const beside = rect.left + rect.width + 16 + bubbleW < vw;
+  const above = !beside && vh - (rect.top + rect.height) < 260;
+  const left = Math.max(12, Math.min(rect.left + rect.width - bubbleW, vw - bubbleW - 12));
   const style = beside
     ? { top: Math.min(Math.max(12, rect.top), vh - 230), left: rect.left + rect.width + 16, width: bubbleW }
-    : { top: Math.min(rect.top + rect.height + 12, vh - 230), left: Math.max(12, Math.min(rect.left + rect.width - bubbleW, vw - bubbleW - 12)), width: bubbleW };
+    : above
+      ? { bottom: vh - rect.top + 12, left, width: bubbleW }
+      : { top: Math.min(rect.top + rect.height + 12, vh - 230), left, width: bubbleW };
 
   return (
     <div className="tour" role="presentation">
       <div className="tour-backdrop" onClick={onFinish} aria-hidden="true" />
       <div className="tour-spotlight" style={rect} aria-hidden="true" />
-      <div className={`tour-bubble ${beside ? 'tour-beside' : 'tour-below'}`} style={style} ref={bubbleRef} tabIndex={-1}
+      <div className={`tour-bubble ${beside ? 'tour-beside' : above ? 'tour-above' : 'tour-below'}`} style={style} ref={bubbleRef} tabIndex={-1}
         role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
         <span className="tour-step">{t('{n} of {total}', { n: i + 1, total: steps.length })}</span>
         <h3 id="tour-title">{t(step.title)}</h3>
         <p id="tour-text">{t(step.text)}</p>
+        {inMenu && <p className="tour-where">{t('You’ll find it under Menu.')}</p>}
         <div className="tour-actions">
           <button type="button" className="tour-skip" onClick={onFinish}>{t('Skip tour')}</button>
           <span className="tour-nav">

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   Brain,
@@ -8,11 +8,13 @@ import {
   Gem,
   House,
   LogOut,
+  Menu,
   Search,
   ShoppingCart,
   Sparkles,
   SquareCheck,
   Users,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { get, post } from '../lib/api';
@@ -45,12 +47,20 @@ export function Logo() {
   );
 }
 
-function Sidebar() {
+// On a phone the sidebar becomes a drawer, and these sections sit in a tab bar at the bottom
+const TABS = NAV.slice(0, 4);
+
+function Sidebar({ open, onClose }) {
   const { user, family, logout } = useAuth();
   const isPremium = Boolean(family?.plan?.isPremium);
   return (
-    <aside className="dash-sidebar" aria-label={t('Main navigation')}>
-      <Logo />
+    <aside id="dash-sidebar" className={`dash-sidebar ${open ? 'open' : ''}`} aria-label={t('Main navigation')}>
+      <div className="dash-side-head">
+        <Logo />
+        <button type="button" className="dash-icon-button dash-drawer-close" onClick={onClose} aria-label={t('Close menu')}>
+          <X size={20} />
+        </button>
+      </div>
 
       <Link to="/app/family" className="dash-family">
         <strong>{family?.name || t('Your family')}</strong>
@@ -283,13 +293,53 @@ export function PageHead({ title, sub, action }) {
   );
 }
 
+/** Phone only (hidden by CSS on wider screens): the main sections and a button that opens the full menu. */
+function TabBar({ menuOpen, onMenu }) {
+  return (
+    <nav className="dash-tabbar" aria-label={t('Main sections')}>
+      {TABS.map(({ to, label, icon: Icon, end }) => (
+        <NavLink key={to} to={to} end={end} className={({ isActive }) => `dash-tab ${isActive && !menuOpen ? 'active' : ''}`}>
+          <Icon size={21} strokeWidth={1.7} />
+          <span>{t(label)}</span>
+        </NavLink>
+      ))}
+      <button type="button" className={`dash-tab ${menuOpen ? 'active' : ''}`} onClick={onMenu}
+        aria-expanded={menuOpen} aria-controls="dash-sidebar">
+        <Menu size={21} strokeWidth={1.7} />
+        <span>{t('Menu')}</span>
+      </button>
+    </nav>
+  );
+}
+
 export function AppLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  // Going to another page closes the drawer
+  useEffect(closeMenu, [pathname, closeMenu]);
+
+  // While the drawer is open: Escape closes it and the page behind does not scroll
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => e.key === 'Escape' && closeMenu();
+    document.addEventListener('keydown', onKey);
+    document.body.classList.add('dash-drawer-open');
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.classList.remove('dash-drawer-open');
+    };
+  }, [menuOpen, closeMenu]);
+
   return (
     <div className="dash-layout">
-      <Sidebar />
+      <Sidebar open={menuOpen} onClose={closeMenu} />
+      {menuOpen && <div className="dash-scrim" onClick={closeMenu} aria-hidden="true" />}
       <main className="dash-main">
         <Outlet />
       </main>
+      <TabBar menuOpen={menuOpen} onMenu={() => setMenuOpen((o) => !o)} />
     </div>
   );
 }

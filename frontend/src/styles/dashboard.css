@@ -435,6 +435,18 @@
     display: none;
   }
 
+  /* the search, language, theme, bell and avatar share one row the width of the phone */
+  .dash-top-actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .dash-top-actions .dash-search {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
   .dash-heading {
     flex-direction: column;
   }
