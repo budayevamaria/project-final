@@ -42,8 +42,9 @@ async function requestToken(fields) {
 /**
  * Everything the Halyk widget needs to open the payment page.
  * @param {{invoiceId, publicId, amount, currency, email, accountId, description}} payment
+ * @param {{mobile?: boolean}} [opts] mobile: paid from the Android app, so Halyk sends the person back into the app
  */
-async function buildPaymentObject(payment) {
+async function buildPaymentObject(payment, { mobile = false } = {}) {
   const auth = await requestToken({
     scope: 'payment',
     invoiceID: payment.invoiceId,
@@ -52,7 +53,7 @@ async function buildPaymentObject(payment) {
     postLink: postLinkUrl(),
     failurePostLink: postLinkUrl(),
   });
-  const back = `${config.appUrl}/app/billing/result?payment=${payment.publicId}`;
+  const back = `${mobile ? config.mobileAppUrl : config.appUrl}/app/billing/result?payment=${payment.publicId}`;
   return {
     invoiceId: payment.invoiceId,
     backLink: back,

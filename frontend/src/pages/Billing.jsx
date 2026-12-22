@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, CreditCard, Gem, Printer } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { Topbar } from "../components/Layout";
 import { ErrorBox, Loader, useApi } from "../components/ui";
 import { kzt, PremiumBadge } from "../components/Premium";
@@ -78,7 +79,8 @@ export default function Billing() {
     setPayError(null);
     setBusy(true);
     try {
-      const { widgetUrl, paymentObject } = await post("/billing/checkout");
+      // In the Android app Halyk must send the person back into the app, not to the website
+      const { widgetUrl, paymentObject } = await post("/billing/checkout", { mobile: Capacitor.isNativePlatform() });
       await loadScript(widgetUrl);
       window.halyk.pay(paymentObject); // goes to Halyk's secure payment page
     } catch (err) {
