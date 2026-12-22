@@ -30,7 +30,8 @@ export function InviteMember() {
   });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  const link = `${window.location.origin}/join/${family?.inviteCode}`;
+  // In the mobile app the page's own origin is https://localhost, so links point to the website
+  const link = `${import.meta.env.VITE_WEB_URL || window.location.origin}/join/${family?.inviteCode}`;
   // Changing the family code (admins only): the old code and link stop working
   const [codeEdit, setCodeEdit] = useState(null);
   const [codeError, setCodeError] = useState(null);

@@ -47,3 +47,20 @@ Open **http://localhost:5173**. With the demo data, log in as `nika.miller@email
 (`anna.miller@…` and `ivan.miller@…` use the same password).
 
 
+
+## Android app
+
+The frontend is also packaged as an Android app with [Capacitor](https://capacitorjs.com) (`frontend/android/`).
+You need Android Studio and **JDK 21**: Capacitor 7 does not build with older or newer Java. In Android Studio,
+set *Settings → Build Tools → Gradle → Gradle JDK* to a JDK 21.
+
+```bash
+cd frontend
+cp .env.mobile.example .env.mobile   # set VITE_API_URL to the backend the phone can reach
+npm run build:mobile                 # builds the site and copies it into the Android project
+npm run android                      # opens the project in Android Studio; press Run
+```
+
+The backend must be running and reachable from the device: the emulator sees this computer as `10.0.2.2`,
+a real phone on the same Wi-Fi needs the computer's IP address. Rebuild with `npm run build:mobile` after
+every frontend change.

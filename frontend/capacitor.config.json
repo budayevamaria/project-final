@@ -1,0 +1,14 @@
+{
+  "appId": "kz.homesync.app",
+  "appName": "HomeSync",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": ["epayment.kz", "*.epayment.kz", "homebank.kz", "*.homebank.kz"]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
