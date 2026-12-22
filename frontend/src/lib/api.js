@@ -73,6 +73,7 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   }
 
   if (res.status === 204) return null;
+  if (serverUnreachable(res)) throw new ApiError(res.status, t('Can’t reach HomeSync. Check that the server is running.'));
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && token) onUnauthorized();
@@ -82,10 +83,19 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   return data;
 }
 
+/**
+ * The API always answers errors with JSON. A 5xx without JSON comes from whatever stands in
+ * front of it (the Vite dev proxy, nginx…) when the API itself is down or not answering.
+ */
+function serverUnreachable(res) {
+  return res.status >= 500 && !(res.headers.get('Content-Type') || '').includes('application/json');
+}
+
 /** Download a file from the API (with the login token) and save it. */
 export async function download(path, fallbackName) {
   const token = tokenStore.get();
   const res = await fetch(`${BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (serverUnreachable(res)) throw new ApiError(res.status, t('Can’t reach HomeSync. Check that the server is running.'));
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new ApiError(res.status, tServer(data.error) || t('Download failed'));

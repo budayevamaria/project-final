@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HomeSync</string>
+    <string name="title_activity_main">HomeSync</string>
+    <string name="package_name">kz.homesync.app</string>
+    <string name="custom_url_scheme">kz.homesync.app</string>
+</resources>

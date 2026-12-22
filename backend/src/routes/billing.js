@@ -54,7 +54,7 @@ router.post(
         email: req.user.email,
         accountId: String(family._id),
         description: `HomeSync Premium · ${family.name} · ${payment.periodDays} days`,
-      });
+      }, { mobile: req.body?.mobile === true });
       res.status(201).json({ payment: paymentView(payment), widgetUrl: config.halyk.widgetUrl, paymentObject });
     } catch (err) {
       await Payment.updateOne({ _id: payment._id }, { status: 'failed', halykStatus: 'NOT_STARTED' });

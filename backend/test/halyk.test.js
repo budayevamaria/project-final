@@ -68,6 +68,12 @@ test('payment object has everything the widget needs', async () => {
   assert.equal(o.backLink, 'http://localhost:5173/app/billing/result?payment=pub-123456789001');
 });
 
+test('a payment from the mobile app returns into the app', async () => {
+  const o = await buildPaymentObject(payment('123456789004'), { mobile: true });
+  assert.equal(o.backLink, 'https://localhost/app/billing/result?payment=pub-123456789004');
+  assert.equal(o.failureBackLink, 'https://localhost/app/billing/result?payment=pub-123456789004&failed=1');
+});
+
 test('successful payment: redirect back, postLink sent, status is CHARGE', async () => {
   const o = await buildPaymentObject(payment('123456789002'));
   const r = await confirm(o, 'pay');

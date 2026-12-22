@@ -849,6 +849,35 @@ html[data-theme='dark'] .dash-side-user-text span {
 html[data-theme='dark'] .dash-side-user-link {
     color: #dddddd
 }
+@media (max-width: 850px) {
+    html[data-theme='dark'] .dash-sidebar {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5)
+    }
+}
+@media (max-width: 850px) {
+    html[data-theme='dark'] .dash-scrim {
+        background: rgba(0, 0, 0, 0.5)
+    }
+}
+@media (max-width: 850px) {
+    html[data-theme='dark'] .dash-tabbar {
+        background: #1d1d1d;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.36)
+    }
+}
+@media (max-width: 850px) {
+    html[data-theme='dark'] .dash-tab {
+        border: 0;
+        background: transparent;
+        color: #b5b5b0
+    }
+}
+@media (max-width: 850px) {
+    html[data-theme='dark'] .dash-tab.active {
+        background: #dbdbdb;
+        color: #1f1f1f
+    }
+}
 /*  styles/dashboard.css  */
 html[data-theme='dark'] .dash-layout {
     --dash-bg: #272727;
@@ -2302,6 +2331,9 @@ html[data-theme='dark'] .tour-step {
 }
 html[data-theme='dark'] .tour-bubble p {
     color: #cfcfca
+}
+html[data-theme='dark'] .tour-bubble .tour-where {
+    color: #dddddd
 }
 html[data-theme='dark'] .tour-skip {
     background: none;

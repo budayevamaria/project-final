@@ -48,6 +48,8 @@ const config = {
 
   // Where people use the app (Halyk sends them back here) and where Halyk can reach this API.
   appUrl: (process.env.APP_URL || clientOrigin.split(',')[0]).replace(/\/$/, ''),
+  // Where the Android app (Capacitor) serves its own pages: payments started in the app return here
+  mobileAppUrl: (process.env.MOBILE_APP_URL || 'https://localhost').replace(/\/$/, ''),
   publicApiUrl: (process.env.PUBLIC_API_URL || `http://localhost:${port}`).replace(/\/$/, ''),
 
   // Pricing from the presentation: Premium is a paid subscription for the whole family.

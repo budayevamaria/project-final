@@ -7,7 +7,10 @@ const { errorHandler } = require('./middleware/errors');
 function createApp() {
   const app = express();
   app.set('trust proxy', 1); // real client IPs behind a reverse proxy, for rate limiting
-  app.use(cors({ origin: config.clientOrigin.split(','), credentials: true }));
+  // the website, plus the Capacitor mobile app (its pages are served from https://localhost on
+  // Android and capacitor://localhost on iOS)
+  const origins = [...config.clientOrigin.split(','), 'https://localhost', 'capacitor://localhost'];
+  app.use(cors({ origin: origins, credentials: true }));
   app.use(express.json({ limit: '200kb' }));
   if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 

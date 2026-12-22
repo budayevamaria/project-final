@@ -5,4 +5,8 @@ export default {
   'Family name saved': 'Название семьи сохранено',
   Year: 'Год',
   'Give your family a name': 'Дайте семье название',
+  Menu: 'Меню',
+  'Close menu': 'Закрыть меню',
+  'Main sections': 'Основные разделы',
+  'You’ll find it under Menu.': 'Этот раздел — в «Меню».',
 };
