@@ -41,14 +41,31 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
-    get('/auth/me')
-      .then(async ({ user: u }) => {
+    // Only a real "not logged in" answer (401) ends the session. A network error or a server error
+    // (backend restarting, database slow to answer) is retried, and the saved login is kept either way.
+    let cancelled = false;
+    const restore = async (attempt = 0) => {
+      try {
+        const { user: u } = await get('/auth/me');
+        if (cancelled) return;
         syncTheme(u);
         setUser(u);
         if (u.family) await refreshFamily();
-      })
-      .catch(() => tokenStore.clear())
-      .finally(() => setLoading(false));
+      } catch (err) {
+        if (cancelled) return;
+        if (err.status === 401 || err.status === 404) {
+          tokenStore.clear();
+        } else if (attempt < 4) {
+          await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+          return restore(attempt + 1);
+        }
+      }
+      if (!cancelled) setLoading(false);
+    };
+    restore();
+    return () => {
+      cancelled = true;
+    };
   }, [logout, refreshFamily]);
 
   const finishAuth = useCallback(

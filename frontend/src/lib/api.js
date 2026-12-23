@@ -38,6 +38,16 @@ export const tokenStore = {
   },
 };
 
+/**
+ * Turns a server path such as /api/users/1/avatar into an address the page can load.
+ * The website reaches /api through its own origin; the Android app lives at https://localhost,
+ * so there it has to point at the backend in VITE_API_URL.
+ */
+export function apiUrl(path) {
+  if (!path || !path.startsWith('/api/')) return path;
+  return `${BASE}${path.slice('/api'.length)}`;
+}
+
 export class ApiError extends Error {
   constructor(status, message, details) {
     super(message);

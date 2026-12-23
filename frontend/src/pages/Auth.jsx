@@ -142,7 +142,9 @@ export function CreateFamily() {
     setError(null);
     try {
       setMembership(await post('/family', { name }));
-      navigate('/welcome', { replace: true }); // next: a few chores to start with
+      // Straight into the app with no chores: starter chores are only added on request
+      // (Getting started on the dashboard → "or add a starter set" → /welcome)
+      navigate('/app', { replace: true });
     } catch (err) {
       setError(err);
       setBusy(false);
@@ -152,7 +154,7 @@ export function CreateFamily() {
   return (
     <AuthLayout>
       <form className="auth-form" onSubmit={submit}>
-        <span className="auth-step">{tr('01 / 02 · YOUR FAMILY')}</span>
+        <span className="auth-step">{tr('YOUR FAMILY')}</span>
 
         <div className="auth-info auth-info-green">
           <h2>{tr('Create a family')}</h2>
@@ -332,7 +334,7 @@ export function StarterChores() {
   return (
     <AuthLayout>
       <form className="auth-form" onSubmit={submit}>
-        <span className="auth-step">{tr('02 / 02 · FIRST CHORES')}</span>
+        <span className="auth-step">{tr('STARTER CHORES')}</span>
         <div className="auth-info auth-info-green">
           <h2>{tr('Start with a few chores?')}</h2>
           <p>{tr('Pick what sounds like your home and we’ll add the usual chores for everyone. Change or delete any of them later.')}</p>
@@ -404,7 +406,7 @@ export function JoinFamily() {
   return (
     <AuthLayout>
       <form className="auth-form" onSubmit={submit}>
-        <span className="auth-step">{tr('02 / 02 · FIND YOUR PEOPLE')}</span>
+        <span className="auth-step">{tr('FIND YOUR PEOPLE')}</span>
 
         <div className="auth-field">
           <label htmlFor="invitation-code">{tr('Invitation code')}</label>

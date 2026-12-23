@@ -1,11 +1,49 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Users } from 'lucide-react';
-import { get } from '../lib/api';
+import { apiUrl, get } from '../lib/api';
 import { t } from '../lib/i18n';
+
+/**
+ * Address to show a server photo (/api/users/…/avatar) from: undefined while it loads, null if there is none.
+ * The Android app's page is https://localhost and its WebView blocks http images there, though it lets
+ * requests through, so in that case the photo is fetched and shown from memory.
+ */
+export function usePhoto(src) {
+  const url = apiUrl(src);
+  const viaFetch = Boolean(url) && window.location.protocol === 'https:' && url.startsWith('http:');
+  const [loaded, setLoaded] = useState(undefined);
+  useEffect(() => {
+    if (!viaFetch) return undefined;
+    let cancelled = false;
+    let objectUrl = null;
+    setLoaded(undefined);
+    fetch(url)
+      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setLoaded(objectUrl);
+      })
+      .catch(() => !cancelled && setLoaded(null));
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [url, viaFetch]);
+  if (!url) return null;
+  return viaFetch ? loaded : url;
+}
+
+/** A server photo as an <img>; shows the fallback while it loads or when there is none. */
+export function Photo({ src, alt = '', fallback = null, ...rest }) {
+  const shown = usePhoto(src);
+  return shown ? <img src={shown} alt={alt} {...rest} /> : fallback;
+}
 
 /** Profile photo when there is one (src), otherwise coloured initials. */
 export function Avatar({ name = '?', color = '#e0e3ed', size = 40, src = null }) {
   const [broken, setBroken] = useState(false);
+  const shown = usePhoto(src);
   useEffect(() => setBroken(false), [src]);
   const initials = (name || '?')
     .split(' ')
@@ -13,14 +51,14 @@ export function Avatar({ name = '?', color = '#e0e3ed', size = 40, src = null })
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
     .join('');
-  const photo = src && !broken;
+  const photo = shown && !broken;
   return (
     <span
       className={`avatar${photo ? ' avatar-photo' : ''}`}
       style={{ width: size, height: size, background: color, fontSize: Math.round(size * 0.38) }}
       aria-hidden="true"
     >
-      {photo ? <img src={src} alt="" onError={() => setBroken(true)} /> : initials}
+      {photo ? <img src={shown} alt="" onError={() => setBroken(true)} /> : initials}
     </span>
   );
 }

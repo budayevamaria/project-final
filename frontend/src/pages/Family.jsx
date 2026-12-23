@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Topbar } from "../components/Layout";
-import { ErrorBox, Loader, useApi, useToast } from "../components/ui";
+import { ErrorBox, Loader, Photo, useApi, useToast } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { del, patch } from "../lib/api";
 import {
@@ -358,7 +358,7 @@ export default function Family() {
                     style={m.avatarColor ? { background: m.avatarColor } : undefined}
                   >
                     {m.avatarUrl ? (
-                      <img src={m.avatarUrl} alt="" className="family-avatar-photo" />
+                      <Photo src={m.avatarUrl} className="family-avatar-photo" fallback={initials(m.name)} />
                     ) : (
                       initials(m.name)
                     )}
